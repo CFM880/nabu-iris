@@ -39,7 +39,7 @@
 static bool cached_capture;
 module_param(cached_capture, bool, 0444);
 MODULE_PARM_DESC(cached_capture,
-		 "Use cacheable H.264/HEVC/VP9 CAPTURE MMAP buffers on legacy Iris1");
+		 "Use cacheable H.264/HEVC/VP9/VP8 CAPTURE MMAP buffers on legacy Iris1");
 
 static bool iris1_use_cached_capture(struct iris_inst *inst,
 				     struct vb2_queue *q)
@@ -48,7 +48,8 @@ static bool iris1_use_cached_capture(struct iris_inst *inst,
 	       inst->core->iris_platform_data->legacy_vpu5 &&
 	       (inst->codec == V4L2_PIX_FMT_H264 ||
 		inst->codec == V4L2_PIX_FMT_HEVC ||
-		inst->codec == V4L2_PIX_FMT_VP9) &&
+		inst->codec == V4L2_PIX_FMT_VP9 ||
+		inst->codec == V4L2_PIX_FMT_VP8) &&
 	       V4L2_TYPE_IS_CAPTURE(q->type) &&
 	       q->memory == VB2_MEMORY_MMAP;
 }
@@ -241,7 +242,8 @@ int iris_vb2_queue_setup(struct vb2_queue *q,
 		dev_dbg(core->dev,
 			 "Iris1 v100: using cacheable %s CAPTURE MMAP buffers; dynamic power vote starts at %u fps\n",
 			 inst->codec == V4L2_PIX_FMT_H264 ? "H.264" :
-			 inst->codec == V4L2_PIX_FMT_HEVC ? "HEVC" : "VP9",
+			 inst->codec == V4L2_PIX_FMT_HEVC ? "HEVC" :
+			 inst->codec == V4L2_PIX_FMT_VP9 ? "VP9" : "VP8",
 			 iris_get_operating_fps(inst));
 	}
 

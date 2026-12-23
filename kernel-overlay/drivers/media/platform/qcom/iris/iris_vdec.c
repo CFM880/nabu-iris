@@ -213,6 +213,10 @@ static const struct iris_fmt iris_vdec_formats[] = {
 		.pixfmt = V4L2_PIX_FMT_VP9,
 		.type = V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE,
 	},
+	[IRIS_FMT_VP8] = {
+		.pixfmt = V4L2_PIX_FMT_VP8,
+		.type = V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE,
+	},
 };
 
 static bool iris_vdec_p010_supported(struct iris_inst *inst)
@@ -247,6 +251,10 @@ find_format(struct iris_inst *inst, u32 pixfmt, u32 type)
 	if (i == size || fmt[i].type != type)
 		return NULL;
 
+	if (fmt[i].pixfmt == V4L2_PIX_FMT_VP8 &&
+	    !inst->core->iris_platform_data->legacy_vpu5)
+		return NULL;
+
 	return &fmt[i];
 }
 
@@ -257,6 +265,10 @@ find_format_by_index(struct iris_inst *inst, u32 index, u32 type)
 	unsigned int size = ARRAY_SIZE(iris_vdec_formats);
 
 	if (index >= size || fmt[index].type != type)
+		return NULL;
+
+	if (fmt[index].pixfmt == V4L2_PIX_FMT_VP8 &&
+	    !inst->core->iris_platform_data->legacy_vpu5)
 		return NULL;
 
 	return &fmt[index];

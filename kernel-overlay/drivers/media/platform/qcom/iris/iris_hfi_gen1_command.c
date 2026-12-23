@@ -248,6 +248,9 @@ static int iris_hfi_gen1_session_open(struct iris_inst *inst)
 	case V4L2_PIX_FMT_VP9:
 		codec = HFI_VIDEO_CODEC_VP9;
 		break;
+	case V4L2_PIX_FMT_VP8:
+		codec = HFI_VIDEO_CODEC_VP8;
+		break;
 	}
 
 	packet.shdr.hdr.size = sizeof(struct hfi_session_open_pkt);
@@ -507,7 +510,8 @@ static int iris_hfi_gen1_queue_output_buffer(struct iris_inst *inst, struct iris
 	 * extradata size.  Iris1 validates that pointer independently of the size.
 	 */
 	if (inst->core->iris_platform_data->legacy_vpu5 &&
-	    inst->codec == V4L2_PIX_FMT_VP9)
+	    (inst->codec == V4L2_PIX_FMT_VP9 ||
+	     inst->codec == V4L2_PIX_FMT_VP8))
 		op_pkt.extradata_buffer = buf->device_addr + buf->buffer_size;
 
 	dev_dbg(inst->core->dev,
@@ -1401,7 +1405,8 @@ static int iris_hfi_gen1_session_set_config_params(struct iris_inst *inst, u32 p
 	    ((core->iris_platform_data->legacy_vpu5 &&
 	      inst->codec == V4L2_PIX_FMT_H264) ||
 	     inst->codec == V4L2_PIX_FMT_HEVC ||
-	     inst->codec == V4L2_PIX_FMT_VP9) &&
+	     inst->codec == V4L2_PIX_FMT_VP9 ||
+	     inst->codec == V4L2_PIX_FMT_VP8) &&
 	    (core->iris_platform_data->legacy_vpu5 ||
 	     inst->sub_state & IRIS_INST_SUB_FIRST_IPSC)) {
 		dev_dbg(inst->core->dev,
